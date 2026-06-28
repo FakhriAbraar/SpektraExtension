@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Spektra Mockup</title>
+<style>
+  :root{
+    --tp-green:#03ac0e;
+    --chrome-dark:#202124;
+    --chrome-line:#3c4043;
+    --panel-shadow:0 12px 32px rgba(20,20,40,.18);
+    --on:#5b6cff;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:Arial,Helvetica,sans-serif;
+    background:#e9ebee;
+  }
+
+  /* ===== BROWSER CHROME ===== */
+  .browser-chrome{
+    background:var(--chrome-dark);
+    color:#cfd0d2;
+  }
+  .tab-row{
+    display:flex;
+    align-items:center;
+    padding:6px 8px 0 8px;
+    gap:6px;
+  }
+  .tab{
+    background:#35363a;
+    border-radius:8px 8px 0 0;
+    padding:6px 14px;
+    font-size:12px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    max-width:220px;
+  }
+  .tab .favicon{width:14px;height:14px;border-radius:3px;background:var(--tp-green);}
+  .tab .x{margin-left:auto;opacity:.6;font-size:11px;}
+  .new-tab{font-size:16px;opacity:.7;padding:0 6px;}
+  .winctl{margin-left:auto;display:flex;gap:14px;font-size:13px;opacity:.8;padding-right:10px;}
+
+  .address-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:8px 12px;
+    border-bottom:1px solid var(--chrome-line);
+  }
+  .navicon{width:16px;height:16px;opacity:.7;display:inline-block;}
+  .address-bar{
+    flex:1;
+    background:#2c2d30;
+    border-radius:18px;
+    padding:6px 14px;
+    font-size:12px;
+    color:#9aa0a6;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .lock{width:10px;height:10px;border:1.5px solid #9aa0a6;border-radius:2px;}
+  .ext-icons{display:flex;gap:14px;font-size:13px;opacity:.85;}
+
+  .bookmarks-bar{
+    display:flex;
+    gap:18px;
+    padding:6px 14px;
+    font-size:11.5px;
+    color:#bcbfc4;
+    background:#26272a;
+    border-bottom:1px solid var(--chrome-line);
+  }
+
+  /* ===== FULL PAGE IMAGE (semua yang di bawah bookmarks bar) ===== */
+  .page-content{
+    width:100%;
+    line-height:0; /* hilangkan gap bawah img */
+  }
+  #dummy-image{
+    display:block;
+    width:100%;
+    height:auto;
+    background:
+      linear-gradient(135deg,#f0f0f3 25%,transparent 25%) -10px 0/24px 24px,
+      linear-gradient(225deg,#f0f0f3 25%,transparent 25%) -10px 0/24px 24px,
+      linear-gradient(315deg,#f0f0f3 25%,transparent 25%) 0 0/24px 24px,
+      linear-gradient(45deg,#f0f0f3 25%,transparent 25%) 0 0/24px 24px,
+      #fafafa;
+  }
+  .current-filter{
+    position:fixed;
+    bottom:18px;
+    left:18px;
+    background:rgba(27,28,31,.85);
+    color:#fff;
+    font-size:12.5px;
+    font-weight:600;
+    padding:8px 14px;
+    border-radius:999px;
+    z-index:40;
+  }
+
+  /* ===== EXTENSION ICON (di toolbar) ===== */
+  .ext-icon-btn{
+    width:26px;height:26px;
+    display:flex;align-items:center;justify-content:center;
+    border-radius:6px;
+    cursor:pointer;
+    background:transparent;
+    border:none;
+    padding:0;
+  }
+  .ext-icon-btn:hover{background:#3c3d40;}
+  .ext-icon-btn svg{width:16px;height:16px;}
+
+  /* ===== SPEKTRA PANEL (popup, default tersembunyi) ===== */
+  .spektra-panel{
+    position:fixed;
+    top:64px;
+    right:90px;
+    width:330px;
+    background:#fff;
+    border-radius:16px;
+    box-shadow:var(--panel-shadow);
+    padding:22px 22px 18px;
+    z-index:50;
+    display:none;
+  }
+  .spektra-panel.open{display:block;}
+  .spektra-panel::before{
+    content:"";
+    position:absolute;
+    top:-7px;
+    right:24px;
+    width:14px;height:14px;
+    background:#fff;
+    transform:rotate(45deg);
+    box-shadow:-2px -2px 4px rgba(20,20,40,.04);
+  }
+  .spektra-head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:18px;
+  }
+  .spektra-logo{
+    width:30px;height:30px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .spektra-title{
+    font-size:18px;
+    font-weight:700;
+    color:#1b1c1f;
+    flex:1;
+  }
+  .gear{
+    width:18px;height:18px;
+    opacity:.5;
+    cursor:pointer;
+  }
+  .section-title{
+    font-size:14px;
+    font-weight:700;
+    color:#1b1c1f;
+    margin-bottom:4px;
+  }
+  .section-desc{
+    font-size:12px;
+    color:#9b9b9b;
+    margin-bottom:14px;
+    line-height:1.4;
+  }
+
+  .filter-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:9px 4px;
+    border-radius:10px;
+    cursor:pointer;
+    transition:background .15s ease;
+  }
+  .filter-row:hover{background:#f6f7fb;}
+  .filter-row.active{background:#eef0ff;}
+
+  .ring{
+    width:30px;height:30px;
+    border-radius:50%;
+    flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .ring svg{width:30px;height:30px;}
+
+  .filter-text{flex:1;}
+  .filter-name{font-size:13px;font-weight:700;color:#1b1c1f;}
+  .filter-sub{font-size:11.5px;color:#9b9b9b;}
+
+  /* toggle switch */
+  .switch{
+    position:relative;
+    width:38px;
+    height:22px;
+    flex:0 0 auto;
+  }
+  .switch input{
+    opacity:0;
+    width:0;height:0;
+    position:absolute;
+  }
+  .slider{
+    position:absolute;
+    inset:0;
+    background:#d9dbe1;
+    border-radius:999px;
+    transition:background .2s ease;
+    cursor:pointer;
+  }
+  .slider::before{
+    content:"";
+    position:absolute;
+    width:18px;height:18px;
+    left:2px;top:2px;
+    background:#fff;
+    border-radius:50%;
+    box-shadow:0 1px 3px rgba(0,0,0,.25);
+    transition:transform .2s ease;
+  }
+  .switch input:checked + .slider{
+    background:var(--on);
+  }
+  .switch input:checked + .slider::before{
+    transform:translateX(16px);
+  }
+  .switch input:focus-visible + .slider{
+    outline:2px solid var(--on);
+    outline-offset:2px;
+  }
+
+  .upload-btn{
+    margin-top:16px;
+    width:100%;
+    border:1.5px dashed #c7cdfa;
+    background:#f2f3ff;
+    border-radius:12px;
+    padding:18px 10px;
+    text-align:center;
+    color:#5b6cff;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .upload-btn .icon{font-size:20px;display:block;margin-bottom:6px;}
+
+  /* responsive */
+  @media (max-width:760px){
+    .spektra-panel{
+      position:fixed;
+      top:auto;
+      bottom:0;
+      left:0;
+      right:0;
+      width:auto;
+      border-radius:16px 16px 0 0;
+    }
+    .spektra-panel::before{display:none;}
+  }
+</style>
+</head>
+<body>
+
+  <!-- ===== BROWSER CHROME ===== -->
+  <div class="browser-chrome">
+    <div class="tab-row">
+      <div class="tab">
+        <span class="favicon"></span>
+        Promo GOOD BYE EX - Danam...
+        <span class="x">✕</span>
+      </div>
+      <span class="new-tab">＋</span>
+      <span class="winctl">— ▢ ✕</span>
+    </div>
+    <div class="address-row">
+      <span class="navicon">←</span>
+      <span class="navicon">→</span>
+      <span class="navicon">⟳</span>
+      <div class="address-bar">
+        <span class="lock"></span>
+        tokopedia.com/good-bye-ex-danama-tracksuits-jacket
+      </div>
+      <div class="ext-icons">
+        <span>☆</span>
+        <span>⧉</span>
+        <button class="ext-icon-btn" id="spektra-toggle-btn" title="Spektra" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 2 L21 20 L3 20 Z" fill="#cfd0d2"/>
+            <path d="M12 6 L15 14 L9 14 Z" fill="#5b6cff"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="bookmarks-bar">
+      <span>📧 Gmail</span>
+      <span>▶ YouTube</span>
+      <span>🗺 Maps</span>
+      <span>Translate</span>
+      <span>🎵 YouTube Music</span>
+      <span>🛒 Store</span>
+    </div>
+  </div>
+
+  <!-- ===== SELURUH ISI HALAMAN = SATU GAMBAR YANG DIPANGGIL ===== -->
+  <div class="page-content">
+    <img id="dummy-image" src="normal.png" alt="Tampilan halaman"
+         onerror="this.style.background='#f3f3f5'; this.style.minHeight='600px'; this.alt='normal.png tidak ditemukan — letakkan file gambar di folder yang sama';">
+  </div>
+  <div class="current-filter" id="current-filter-label">Filter aktif: Normal</div>
+
+  <!-- ===== SPEKTRA EXTENSION PANEL (popup) ===== -->
+  <div class="spektra-panel" id="spektra-panel">
+    <div class="spektra-head">
+      <div class="spektra-logo">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2 L21 20 L3 20 Z" fill="#1b1c1f"/>
+          <path d="M12 6 L15 14 L9 14 Z" fill="#5b6cff"/>
+        </svg>
+      </div>
+      <div class="spektra-title">Spektra</div>
+      <span class="gear">⚙</span>
+    </div>
+
+    <div class="section-title">Color Vision Filters</div>
+    <div class="section-desc">Enhance visual clarity by applying a filter that fits your needs.</div>
+
+    <div id="filter-list"></div>
+
+    <div class="upload-btn">
+      <span class="icon">⤴</span>
+      Upload an image
+    </div>
+  </div>
+
+<script>
+  // ====================================================================
+  // Daftar filter: ubah "file" sesuai nama gambar dummy yang kamu punya.
+  // Saat sebuah filter dinyalakan, #dummy-image akan diganti src-nya.
+  // Saat dimatikan (atau filter lain dipilih), kembali ke normal.png
+  // ====================================================================
+  const filters = [
+    { key:"protanopia",        name:"Protanopia",            sub:"Red-blind",        file:"RedBlind.jpg",        ring:["#ff5a4e","#3ddc84","#4e8bff"] },
+    { key:"deuteranopia",      name:"Deuteranopia",          sub:"Green-blind",      file:"GreenBlind.jpg",      ring:["#ff5a4e","#3ddc84","#4e8bff"] },
+    { key:"tritanopia",        name:"Tritanopia",            sub:"Blue-blind",       file:"BlueBlind.jpg",       ring:["#ff5a4e","#3ddc84","#4e8bff"] },
+    { key:"protanomaly",       name:"Protanomaly",           sub:"Red-weak",         file:"RedWeak.jpg",     ring:["#ff5a4e","#3ddc84","#4e8bff"] },
+    { key:"deuteranomaly",     name:"Deuteranomaly",         sub:"Green-weak",       file:"GreenWeak.jpg",   ring:["#ff5a4e","#3ddc84","#4e8bff"] },
+    { key:"tritanomaly",       name:"Tritanomaly",           sub:"Blue-weak",        file:"BlueWeak.jpg",     ring:["#ff5a4e","#3ddc84","#4e8bff"] },
+    { key:"monochromacy",      name:"Monochromacy",          sub:"Monochrome vision", file:"Monochromacy.jpg",   ring:["#888","#aaa","#666"] },
+    { key:"bluecone",          name:"Blue Cone Monochromacy", sub:"Blue cone only",  file:"BlueCone.jpg", ring:["#1b3a8c","#2d55c6","#4e8bff"] },
+  ];
+
+  const listEl = document.getElementById("filter-list");
+  const imgEl = document.getElementById("dummy-image");
+  const labelEl = document.getElementById("current-filter-label");
+
+  function ringSVG(colors){
+    return `<svg viewBox="0 0 30 30">
+      <circle cx="15" cy="10" r="4" fill="${colors[0]}"/>
+      <circle cx="9" cy="19" r="4" fill="${colors[1]}"/>
+      <circle cx="21" cy="19" r="4" fill="${colors[2]}"/>
+    </svg>`;
+  }
+
+  filters.forEach(f=>{
+    const row = document.createElement("label");
+    row.className = "filter-row";
+    row.dataset.key = f.key;
+    row.innerHTML = `
+      <span class="ring">${ringSVG(f.ring)}</span>
+      <span class="filter-text">
+        <div class="filter-name">${f.name}</div>
+        <div class="filter-sub">${f.sub}</div>
+      </span>
+      <span class="switch">
+        <input type="checkbox" data-key="${f.key}">
+        <span class="slider"></span>
+      </span>
+    `;
+    listEl.appendChild(row);
+  });
+
+  function applyFilter(activeKey){
+    const checkboxes = listEl.querySelectorAll("input[type=checkbox]");
+    checkboxes.forEach(cb=>{
+      const isActive = cb.dataset.key === activeKey;
+      cb.checked = isActive;
+      cb.closest(".filter-row").classList.toggle("active", isActive);
+    });
+
+    if(!activeKey){
+      imgEl.src = "normal.png";
+      labelEl.textContent = "Filter aktif: Normal";
+      return;
+    }
+    const f = filters.find(x=>x.key===activeKey);
+    imgEl.src = f.file;
+    labelEl.textContent = "Filter aktif: " + f.name;
+  }
+
+  listEl.addEventListener("click", (e)=>{
+    const cb = e.target.closest("input[type=checkbox]");
+    const row = e.target.closest(".filter-row");
+    if(!row) return;
+
+    // klik di slider/checkbox langsung ditangani lewat label->input,
+    // jadi kita cegah double toggle dan tentukan state akhir secara manual.
+    e.preventDefault();
+    const key = row.dataset.key;
+    const willBeActive = !row.classList.contains("active");
+    applyFilter(willBeActive ? key : null);
+  });
+
+  // mulai dari kondisi normal
+  applyFilter(null);
+
+  // ===== buka / tutup popup Spektra =====
+  const panel = document.getElementById("spektra-panel");
+  const toggleBtn = document.getElementById("spektra-toggle-btn");
+
+  function setPanelOpen(open){
+    panel.classList.toggle("open", open);
+    toggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
+  toggleBtn.addEventListener("click", (e)=>{
+    e.stopPropagation();
+    setPanelOpen(!panel.classList.contains("open"));
+  });
+
+  // klik di luar panel & di luar tombol -> tutup
+  document.addEventListener("click", (e)=>{
+    if(panel.classList.contains("open") &&
+       !panel.contains(e.target) &&
+       !toggleBtn.contains(e.target)){
+      setPanelOpen(false);
+    }
+  });
+
+  // Esc untuk menutup
+  document.addEventListener("keydown", (e)=>{
+    if(e.key === "Escape") setPanelOpen(false);
+  });
+</script>
+</body>
+</html>
